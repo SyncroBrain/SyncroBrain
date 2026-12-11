@@ -72,7 +72,10 @@ export function createAgent(opts = {}) {
         if (killSwitch) {
           return { outboxId: cmd.outboxId, status: "Rejected", reason: "KILL_SWITCH" };
         }
-        const result = execute ? execute(cmd) : { status: "Accepted" };
+        // No executor wired → never claim physical success (fail closed).
+        const result = execute
+          ? execute(cmd)
+          : { status: "Rejected", reason: "NO_EXECUTOR" };
         return { outboxId: cmd.outboxId, commandRowId: cmd.commandRowId, ...result };
       });
     },

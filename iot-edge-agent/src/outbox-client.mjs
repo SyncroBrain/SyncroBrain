@@ -150,7 +150,8 @@ export function createOutboxClient({
   let current = Promise.resolve();
 
   function wrappedExecute(cmd) {
-    if (!execute) return { status: "Accepted" };
+    // Without a real executor the agent must not ack physical commands as done.
+    if (!execute) return { status: "Rejected", reason: "NO_EXECUTOR" };
     try {
       const result = execute(cmd);
       if (!result || typeof result !== "object") {
@@ -198,7 +199,14 @@ export function createOutboxClient({
       return { ok: false, mode: "live", error: "unexpected_body", pulled: 0, receipts: [] };
     }
 
-    const commands = pulled.body.filter(isCommand);
+    // Defence in depth: gateway scopes pulls to the registered node; drop rows that
+    // explicitly name another node.
+    const commands = pulled.body
+      .filter(isCommand)
+      .filter((row) => {
+        const target = row.nodeId ?? row.detail?.nodeId;
+        return typeof target !== "string" || !target || target === resolved.nodeId;
+      });
     const executed = agent.consumeOutbox(commands, wrappedExecute);
     const receipts = [];
     for (let i = 0; i < executed.length; i += 1) {
