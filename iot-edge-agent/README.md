@@ -28,7 +28,7 @@ EDGE_PROTOCOLS=ocpp16,modbus-tcp,opcua,gps,esp32-mqtt node src/index.mjs
 
 环境变量：`EDGE_PROTOCOLS`、`EDGE_KILL_SWITCH`、`EDGE_STAY`、`EDGE_MTLS`、`EDGE_NODE_ID`、`GATEWAY_BASE_URL`、`GATEWAY_BEARER_TOKEN`、`EDGE_OUTBOX_POLL_MS`（默认 5000）、`EDGE_OUTBOX_TIMEOUT_MS`（默认 8000）。
 
-未设置 `GATEWAY_BASE_URL` 时进程保持仿真：打印状态后退出（`EDGE_STAY=true` 时挂起）。设置后按轮询间隔 `GET /api/v1/edge/commands`，经 `consumeOutbox` 执行（kill switch 回执 `Rejected` / `KILL_SWITCH`），再 `POST /api/v1/edge/commands/receipt`（`outboxId`、`commandRowId`、`status`、`detail`）。`GATEWAY_BASE_URL` 可以是源站（`http://127.0.0.1:13200`）或已经以 `/api/v1` 结尾的 API 根。Gateway 这两条路由需要 Bearer（`iot.device:control`）以及已注册节点的 `X-Edge-Node-Id`（与 `EDGE_NODE_ID` 一致）；拉取只返回该节点 `siteId`/`projectId` 范围内的命令。
+未设置 `GATEWAY_BASE_URL` 时进程保持仿真：打印状态后退出（`EDGE_STAY=true` 时挂起）。设置后按轮询间隔 `GET /api/v1/edge/commands`，经 `consumeOutbox` 执行（kill switch 回执 `Rejected` / `KILL_SWITCH`；未接入 `execute` 执行器时回执 `Rejected` / `NO_EXECUTOR`，不会假装已执行；拉到明确指向其他 `nodeId` 的命令会被丢弃），再 `POST /api/v1/edge/commands/receipt`（`outboxId`、`commandRowId`、`status`、`detail`）。`GATEWAY_BASE_URL` 可以是源站（`http://127.0.0.1:13200`）或已经以 `/api/v1` 结尾的 API 根。Gateway 这两条路由需要 Bearer（`iot.device:control`）以及已注册节点的 `X-Edge-Node-Id`（与 `EDGE_NODE_ID` 一致）；拉取只返回该节点 `siteId`/`projectId` 范围内的命令。
 
 Gateway 合同：`Rejected`/`denied` → 命令 `denied`；`Failed`/`error` → `failed`；缺省 status 的 edge 回执按失败处理（不视为成功）。每次成功的 GET 都会增加 outbox attempts；超过 8 次 outbox 标 `dead` 且命令行变为 `failed`。`TB_MODE=fake` 或 `EDGE_INLINE_DISPATCH=true` 时 Gateway 在 dispatch 内完成出箱，拉取结果为空。
 

@@ -85,6 +85,12 @@ describe("edge agent protocols", () => {
       (cmd) => connector.command(cmd),
     );
     assert.equal(receipts[0].status, "Accepted");
+    assert.deepEqual(agent.consumeOutbox([{ outboxId: "ob-3", commandId: "ping" }])[0], {
+      outboxId: "ob-3",
+      commandRowId: undefined,
+      status: "Rejected",
+      reason: "NO_EXECUTOR",
+    });
     const killed = createAgent({ killSwitch: true });
     assert.equal(
       killed.consumeOutbox([{ outboxId: "ob-2", commandId: "remoteStop" }])[0].status,

@@ -160,6 +160,47 @@ describe("edge outbox http client", () => {
     });
   });
 
+  it("rejects with NO_EXECUTOR instead of acking when no executor is wired", async () => {
+    const posted = [];
+    const agent = createAgent({ nodeId: "edge-lab" });
+    const outbox = clientFor(agent, async (url, init) => {
+      if (init.method === "GET") {
+        return jsonResponse([{ outboxId: "ob-1", commandRowId: "c1", commandId: "relayOn" }]);
+      }
+      posted.push(JSON.parse(init.body));
+      return jsonResponse({ ok: true }, 200);
+    });
+    const result = await outbox.pollOnce();
+    assert.equal(result.receipts[0].status, "Rejected");
+    assert.equal(posted[0].status, "Rejected");
+    assert.equal(posted[0].detail.reason, "NO_EXECUTOR");
+  });
+
+  it("drops pulled commands that name a different node", async () => {
+    const seen = [];
+    const agent = createAgent({ nodeId: "edge-lab" });
+    const outbox = clientFor(
+      agent,
+      async (url, init) =>
+        init.method === "GET"
+          ? jsonResponse([
+              { outboxId: "ob-own", commandId: "ping", nodeId: "edge-lab" },
+              { outboxId: "ob-foreign", commandId: "ping", nodeId: "edge-other" },
+              { outboxId: "ob-detail", commandId: "ping", detail: { nodeId: "edge-other" } },
+              { outboxId: "ob-unscoped", commandId: "ping" },
+            ])
+          : jsonResponse({ ok: true }, 200),
+      {
+        execute(cmd) {
+          seen.push(cmd.outboxId);
+          return { status: "Accepted" };
+        },
+      },
+    );
+    await outbox.pollOnce();
+    assert.deepEqual(seen, ["ob-own", "ob-unscoped"]);
+  });
+
   it("posts Rejected receipts from the kill switch without executing", async () => {
     const calls = [];
     let executed = 0;
