@@ -17,7 +17,7 @@
 | Console 主路径 | 项目向导、告警列表 / Ack / Clear / CSV、设置分区（runtime / webhook / checklist / audit / license / packs） |
 | Webhook + DeliveryAttempt | `ALARM_WEBHOOK_URL` 探测；进程内「上次 Webhook」；持久化 `DeliveryAttempt` 列表（Console 设置 → Webhook） |
 | 企微 / 钉钉 / SMS 适配器 | Gateway `NOTIFY_*` + `NOTIFY_CHANNEL_MOCK`；写入多通道 DeliveryAttempt；Console 展示通道状态。**Mock ≠ 真实送达** |
-| 离线许可 | 离线 license 写入 / 执法档位（report_only / block）可演示；**不接**中央计费结账 |
+| 离线许可 | 离线 license 写入 / 执法档位（report_only / block）可演示；私有化路径**不接**中央计费结账。托管云的会员订阅与 AI 点数见 [SPEC-MEMB-003](../spec/membership-and-ai-points-spec.md)（本机 Creem Test 已通；**Live 未上线、未开 `sellable` / `AI_POINTS_ENFORCE`**，不得对外宣称已可售） |
 | Private 安装文档 | `deploy/INSTALL-PRIVATE.md`、陪装 checklist、交接包 / inventory 导出 |
 | 安全红线话术 | 改密、CASBIN、JWT、Postgres 暴露等有文档与 Console 安全提示 |
 | 运营脚本 | `offline-soak.sh`（默认 1h）、`backup-restore-live.sh`、`hardware-lab-smoke.sh`（仅软件前置） |
