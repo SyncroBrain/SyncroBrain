@@ -36,6 +36,7 @@
 | [integrations/smart-site.md](./integrations/smart-site.md) | 跨产品绑定参考合同：camera↔asset、tenant↔project、remote-device↔asset、DataLuminary embed/export（默认全关） |
 | [integrations/doerflow.md](./integrations/doerflow.md) | 可选 DoerFlow：卖方 digest/report + 处置事件 + 时间窗账本入账；默认关闭，不进 Build |
 | [licensing.md](./licensing.md) | 自研 Polyform-NC；TB Apache-2.0 |
+| [membership-and-ai-points-spec.md](./membership-and-ai-points-spec.md) | **SPEC-MEMB-003**：托管云会员订阅与 AI 点数（档位权益、价格、Creem Test 商店、Gateway / Console 改造；私有化仍走离线许可） |
 | [design/v0-prompts.md](./design/v0-prompts.md) | Console / 官网原型 |
 | [plan/validation.md](../plan/validation.md) | 附录：渠道触达（不阻塞 Build） |
 | [contracts/README.md](../contracts/README.md) | 已发布 v1 vs 草案 |
